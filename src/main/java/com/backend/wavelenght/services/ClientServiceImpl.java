@@ -1,7 +1,7 @@
 package com.backend.wavelenght.services;
 
 import com.backend.wavelenght.models.Client;
-import com.backend.wavelenght.repositories.ClientRepository;
+import com.backend.wavelenght.repositories.dk.ClientRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,4 +1,4 @@
-package com.backend.wavelenght.repositories;
+package com.backend.wavelenght.repositories.dk;
 
 import com.backend.wavelenght.models.Client;
 import com.backend.wavelenght.models.Product;

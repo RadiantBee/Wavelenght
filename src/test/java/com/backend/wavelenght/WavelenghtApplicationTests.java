@@ -1,14 +1,6 @@
 package com.backend.wavelenght;
 
-import com.backend.wavelenght.models.Client;
-import com.backend.wavelenght.repositories.ClientRepository;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import jakarta.transaction.Transactional;
-import java.util.Optional;
 
 
 @SpringBootTest

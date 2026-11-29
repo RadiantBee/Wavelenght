@@ -1,4 +1,4 @@
-package com.backend.wavelenght.configuration;
+package com.backend.wavelenght.configuration.dk;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
