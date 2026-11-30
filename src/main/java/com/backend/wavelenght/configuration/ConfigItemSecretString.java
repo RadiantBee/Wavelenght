@@ -9,6 +9,7 @@ public class ConfigItemSecretString extends ConfigItemString implements ISecretC
 
     @Override
     public void log() {
-
+        String masked = (value == null || value.isEmpty()) ? "<empty>" : "****";
+        System.out.println(key + "=" + masked);
     }
 }

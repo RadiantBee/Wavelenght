@@ -3,7 +3,6 @@ package com.backend.wavelenght.configuration;
 import com.backend.wavelenght.configuration.Intarface.IConfigItem;
 import com.backend.wavelenght.configuration.Intarface.IConfigStore;
 import com.backend.wavelenght.repositories.DatabaseConnectionPsql;
-import com.backend.wavelenght.repositories.
 import com.backend.wavelenght.repositories.intarface.IDatabaseConnection;;
 
 import java.sql.Connection;
@@ -43,6 +42,8 @@ public class ConfigStoreDatabase implements IConfigStore {
 
     @Override
     public void reload() {
+        disconnect();
+        connect();
     }
 
     @Override

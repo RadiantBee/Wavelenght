@@ -27,6 +27,6 @@ public class ConfigItemString implements IConfigItem {
 
     @Override
     public void delete() {
-
+        this.value = null;
     }
 }

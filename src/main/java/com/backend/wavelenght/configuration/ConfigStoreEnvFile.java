@@ -14,7 +14,7 @@ import java.util.Set;
 
 public class ConfigStoreEnvFile implements IConfigStore {
     private final HashMap<String, String> cache = new HashMap<>();
-    private final Set<String> fileKeys = new HashSet<>(); // пам'ятаємо, які ключі саме з файлу, щоб не злити весь System.getenv() у .env
+    private final Set<String> fileKeys = new HashSet<>();
     private final String envFile;
 
     public ConfigStoreEnvFile(String envFile) {
