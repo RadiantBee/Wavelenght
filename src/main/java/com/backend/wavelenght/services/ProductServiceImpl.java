@@ -1,7 +1,7 @@
 package com.backend.wavelenght.services;
 
 import com.backend.wavelenght.models.Product;
-import com.backend.wavelenght.repositories.ProductRepository;
+import com.backend.wavelenght.repositories.dk.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;

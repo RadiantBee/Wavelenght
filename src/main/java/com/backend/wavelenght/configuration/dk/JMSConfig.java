@@ -1,4 +1,4 @@
-package com.backend.wavelenght.configuration;
+package com.backend.wavelenght.configuration.dk;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jms.autoconfigure.DefaultJmsListenerContainerFactoryConfigurer;

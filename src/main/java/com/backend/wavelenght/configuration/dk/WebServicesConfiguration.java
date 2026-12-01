@@ -1,4 +1,4 @@
-package com.backend.wavelenght.configuration;
+package com.backend.wavelenght.configuration.dk;
 
 import com.backend.wavelenght.controllers.ws.ElementWsService;
 import org.apache.cxf.Bus;
