@@ -5,17 +5,18 @@ public class Team implements ITeam {
     private IUser owner;
 
     @Override
-    public User[] getUsers() {
-        return (User[]) users;
+    public IUser[] getUsers() {
+        return (IUser[]) users;
     }
 
     @Override
-    public User getOwner() {
-        return (User) owner;
+    public IUser getOwner() {
+        return (IUser) owner;
     }
 
     @Override
-    public void setOwner(User user) {
+    public ITeam setOwner(IUser user) {
         this.owner = user;
+        return this;
     }
 }

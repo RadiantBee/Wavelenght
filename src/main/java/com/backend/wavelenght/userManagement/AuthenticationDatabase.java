@@ -7,7 +7,8 @@ public class AuthenticationDatabase implements IAuthentication {
     private Map<String, String> permissionMap;
     
     @Override
-    public void authenticateUser(IUser user) {
+    public IAuthentication authenticateUser(IUser user) {
+        return this;
     }
 
     @Override
