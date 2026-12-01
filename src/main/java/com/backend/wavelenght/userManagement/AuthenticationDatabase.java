@@ -2,7 +2,9 @@ package com.backend.wavelenght.userManagement;
 
 import java.util.Map;
 
-public class AuthenticationDatabase implements IAuthentication {
+public class
+
+AuthenticationDatabase implements IAuthentication {
     //private IDataBaseConnection database;
     private Map<String, String> permissionMap;
     
