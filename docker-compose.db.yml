@@ -1,7 +1,10 @@
+name: wavelenght
+
 services:
   postgres:
     image: postgres:17
     restart: unless-stopped
+    container_name: wavelenght-postgres
     volumes:
       - pg-data:/var/lib/postgresql/data
     ports:

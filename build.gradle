@@ -103,3 +103,22 @@ tasks.named('test') {
 	// The project currently has no active tests.
 	failOnNoDiscoveredTests = false
 }
+
+tasks.register('startDb', Exec) {
+	group = 'env'
+	description = 'Start the developement database.'
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'up', '-d'
+}
+
+tasks.register('stopDb', Exec) {
+	group = 'env'
+	description = 'Stop the developement database.'
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'down'
+}
+
+tasks.register('resetDb', Exec) {
+	group = 'env'
+	description = 'Start the developement database.'
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'down', '-v', '--rmi', 'all'
+}
+
