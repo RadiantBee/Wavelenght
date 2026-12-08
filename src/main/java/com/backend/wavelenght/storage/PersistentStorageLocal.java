@@ -7,7 +7,6 @@ import java.util.stream.Stream;
 
 public class PersistentStorageLocal implements IPersistentStorage {
     private final Path location;
-    // Only the domain classes needed for local storage are accepted.
     private static final ObjectInputFilter FILTER = ObjectInputFilter.Config.createFilter(
             "maxdepth=16;maxarray=10000000;maxrefs=30000000;maxbytes=536870912;"
             + "com.backend.wavelenght.models.Annotation;com.backend.wavelenght.models.View;"
@@ -18,7 +17,6 @@ public class PersistentStorageLocal implements IPersistentStorage {
     public PersistentStorageLocal(String location) {
         this.location = Path.of(location).toAbsolutePath().normalize();
     }
-
     private Path folder(IStorageItem item) {
         return location.resolve(Objects.requireNonNull(item.getId()).toString());
     }
@@ -29,7 +27,13 @@ public class PersistentStorageLocal implements IPersistentStorage {
         if (id < 1) throw new IllegalArgumentException("Invalid snapshot ID");
         return versions(item).resolve(id + ".bin");
     }
-
+    private void replace(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
     private void save(IStorageItem item, Path path) {
         try {
             Files.createDirectories(path.getParent());
@@ -38,73 +42,103 @@ public class PersistentStorageLocal implements IPersistentStorage {
                 try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(temporary))) {
                     out.writeObject(item);
                 }
-                Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
+                replace(temporary, path);
             } finally {
                 Files.deleteIfExists(temporary);
             }
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
-
-    private void load(IStorageItem item, Path path) {
+    private IStorageItem readSaved(IStorageItem item, Path path) {
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
             in.setObjectInputFilter(FILTER);
-            item.restoreFrom((IStorageItem) in.readObject());
+            if (!(in.readObject() instanceof IStorageItem saved)
+                    || !item.getId().equals(saved.getId())
+                    || item.getClass() != saved.getClass()) {
+                throw new IllegalArgumentException("Item type or ID does not match");
+            }
+            return saved;
         } catch (IOException e) { throw new UncheckedIOException(e); }
         catch (ClassNotFoundException e) { throw new IllegalStateException(e); }
     }
-
-    public synchronized void read(IStorageItem item) { load(item, current(item)); }
-
-    public synchronized void write(IStorageItem item) {
+    private void load(IStorageItem item, Path path) {
+        item.restoreFrom(readSaved(item, path));
+    }
+    @Override public synchronized PersistentStorageLocal read(IStorageItem item) {
+        load(item, current(item));
+        return this;
+    }
+    @Override public synchronized PersistentStorageLocal write(IStorageItem item) {
         if (Files.exists(deleted(item))) throw new IllegalStateException("Item is deleted");
+        if (Files.exists(current(item))) readSaved(item, current(item));
         item.update();
-        save(item, current(item));
-        snapshot(item);
+        // Save the version first: a failed version write must not overwrite current.bin.
+        int id = saveNextSnapshot(item);
+        try {
+            save(item, current(item));
+        } catch (RuntimeException e) {
+            try { Files.deleteIfExists(version(item, id)); }
+            catch (IOException cleanup) { e.addSuppressed(cleanup); }
+            throw e;
+        }
+        return this;
     }
-
-    public synchronized void update(IStorageItem item) {
+    @Override public synchronized PersistentStorageLocal update(IStorageItem item) {
         requireCurrent(item);
-        write(item);
+        return write(item);
     }
-
-    public synchronized void delete(IStorageItem item) {
+    @Override public synchronized PersistentStorageLocal delete(IStorageItem item) {
+        readSaved(item, current(item));
         move(current(item), deleted(item));
+        return this;
     }
-
-    // Soft deletion: restore the last saved item, keeping its snapshots.
-    public synchronized void restore(IStorageItem item) {
+    @Override public synchronized PersistentStorageLocal restore(IStorageItem item) {
+        IStorageItem saved = readSaved(item, deleted(item));
+        item.restoreFrom(saved);
         move(deleted(item), current(item));
-        read(item);
+        return this;
     }
-
     private void move(Path source, Path target) {
         try { Files.move(source, target); }
         catch (IOException e) { throw new UncheckedIOException(e); }
     }
-
     private void requireCurrent(IStorageItem item) {
         if (!Files.isRegularFile(current(item))) throw new IllegalStateException("Item is not saved");
     }
-
-    public synchronized void snapshot(IStorageItem item) {
-        requireCurrent(item);
+    private int saveNextSnapshot(IStorageItem item) {
         Path counter = folder(item).resolve("last-snapshot.txt");
         try {
+            Files.createDirectories(counter.getParent());
             int last = Files.exists(counter) ? Integer.parseInt(Files.readString(counter).trim()) : 0;
+            int[] existing = getSnapshotList(item);
+            if (existing.length != 0) last = Math.max(last, existing[existing.length - 1]);
             int next = Math.addExact(last, 1);
-            Files.writeString(counter, Integer.toString(next));
+            Path temp = Files.createTempFile(counter.getParent(), "counter-", ".tmp");
+            try {
+                Files.writeString(temp, Integer.toString(next));
+                replace(temp, counter);
+            } finally { Files.deleteIfExists(temp); }
             save(item, version(item, next));
+            return next;
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
-
-    public synchronized void getSnapshot(IStorageItem item, int id) { load(item, version(item, id)); }
-
-    public synchronized void removeSnapshot(IStorageItem item, int id) {
-        try { Files.delete(version(item, id)); }
-        catch (IOException e) { throw new UncheckedIOException(e); }
+    @Override public synchronized PersistentStorageLocal snapshot(IStorageItem item) {
+        requireCurrent(item);
+        readSaved(item, current(item));
+        saveNextSnapshot(item);
+        return this;
     }
-
-    public synchronized int[] getSnapshotList(IStorageItem item) {
+    @Override public synchronized PersistentStorageLocal getSnapshot(IStorageItem item, int id) {
+        load(item, version(item, id));
+        return this;
+    }
+    @Override public synchronized PersistentStorageLocal removeSnapshot(IStorageItem item, int id) {
+        Path path = version(item, id);
+        readSaved(item, path);
+        try { Files.delete(path); }
+        catch (IOException e) { throw new UncheckedIOException(e); }
+        return this;
+    }
+    @Override public synchronized int[] getSnapshotList(IStorageItem item) {
         Path path = versions(item);
         if (!Files.exists(path)) return new int[0];
         try (Stream<Path> files = Files.list(path)) {

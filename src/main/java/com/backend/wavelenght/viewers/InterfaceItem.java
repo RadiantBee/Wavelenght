@@ -1,30 +1,30 @@
 package com.backend.wavelenght.viewers;
 
+import java.util.Objects;
+
 public abstract class InterfaceItem implements IInterfaceItem {
-    private float sizeX;
-    private float sizeY;
-    private float positionX;
-    private float positionY;
+    private float sizeX, sizeY, positionX, positionY;
     private IInterfaceItem anchor;
-    private IInterfaceView interfaceView;
     private int zIndex;
     private boolean visible = true;
 
-    public void setSizeX(float x) { sizeX = x; }
-    public void setSizeY(float y) { sizeY = y; }
+    public InterfaceItem setSizeX(float x) { sizeX = x; return this; }
+    public InterfaceItem setSizeY(float y) { sizeY = y; return this; }
     public float getSizeX() { return sizeX; }
     public float getSizeY() { return sizeY; }
-    public void setPositionX(float x) { positionX = x; }
-    public void setPositionY(float y) { positionY = y; }
+    public InterfaceItem setPositionX(float x) { positionX = x; return this; }
+    public InterfaceItem setPositionY(float y) { positionY = y; return this; }
     public float getPositionX() { return positionX; }
     public float getPositionY() { return positionY; }
-    public void setAnchor(IInterfaceItem item) { anchor = item; }
+    public InterfaceItem setAnchor(IInterfaceItem item) { anchor = item; return this; }
     public IInterfaceItem getAnchor() { return anchor; }
-    public void associateInterfaceView(IInterfaceView view) { interfaceView = view; }
-    public IInterfaceView getInterfaceView() { return interfaceView; }
-    public void setZIndex(int z) { zIndex = z; }
+    public InterfaceItem associateInterfaceView(IInterfaceView view) {
+        Objects.requireNonNull(view).addItem(this);
+        return this;
+    }
+    public InterfaceItem setZIndex(int z) { zIndex = z; return this; }
     public int getZIndex() { return zIndex; }
-    public void show() { visible = true; }
-    public void hide() { visible = false; }
+    public InterfaceItem show() { visible = true; return this; }
+    public InterfaceItem hide() { visible = false; return this; }
     public boolean isVisible() { return visible; }
 }

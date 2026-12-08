@@ -1,19 +1,20 @@
 package com.backend.wavelenght.viewers;
 
 public interface IInterfaceItem {
-    void setSizeX(float x);
-    void setSizeY(float y);
+    IInterfaceItem setSizeX(float x);
+    IInterfaceItem setSizeY(float y);
     float getSizeX();
     float getSizeY();
-    void setPositionX(float x);
-    void setPositionY(float y);
+    IInterfaceItem setPositionX(float x);
+    IInterfaceItem setPositionY(float y);
     float getPositionX();
     float getPositionY();
-    void setAnchor(IInterfaceItem item);
+    IInterfaceItem setAnchor(IInterfaceItem item);
     IInterfaceItem getAnchor();
-    void associateInterfaceView(IInterfaceView view);
-    void setZIndex(int z);
+    IInterfaceItem associateInterfaceView(IInterfaceView view);
+    IInterfaceItem setZIndex(int z);
     int getZIndex();
-    void show();
-    void hide();
+    IInterfaceItem show();
+    IInterfaceItem hide();
+    boolean isVisible();
 }

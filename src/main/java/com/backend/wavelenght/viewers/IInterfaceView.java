@@ -1,10 +1,16 @@
 package com.backend.wavelenght.viewers;
 
+import java.util.List;
+
 public interface IInterfaceView {
-    void setSizeX(float x);
-    void setSizeY(float y);
+    IInterfaceView setSizeX(float x);
+    IInterfaceView setSizeY(float y);
     float getSizeX();
     float getSizeY();
-    void show();
-    void hide();
+    IInterfaceView show();
+    IInterfaceView hide();
+    boolean isVisible();
+    IInterfaceView addItem(IInterfaceItem item);
+    IInterfaceView removeItem(IInterfaceItem item);
+    List<IInterfaceItem> getItems();
 }

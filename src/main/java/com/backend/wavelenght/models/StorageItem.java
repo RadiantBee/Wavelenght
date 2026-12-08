@@ -13,24 +13,38 @@ public abstract class StorageItem implements IStorageItem {
     protected StorageItem(UUID id, UUID owner) {
         this.id = Objects.requireNonNull(id);
         this.owner = Objects.requireNonNull(owner);
-        update();
+        this.modifiedAt = System.currentTimeMillis();
+    }
+
+    protected StorageItem(StorageItem source) {
+        this(source.getId(), source.getOwner());
+        this.modifiedAt = source.getModifiedAt();
     }
 
     public UUID getId() { return id; }
     public UUID getOwner() { return owner; }
-    public void setOwner(UUID owner) { this.owner = Objects.requireNonNull(owner); }
+    public StorageItem setOwner(UUID owner) {
+        this.owner = Objects.requireNonNull(owner);
+        return this;
+    }
     public long getModifiedAt() { return modifiedAt; }
-    public final void update() { modifiedAt = System.currentTimeMillis(); }
-
-    public final void restoreFrom(IStorageItem item) {
-        if (item == null || item.getClass() != getClass() || !id.equals(item.getId())) {
-            throw new IllegalArgumentException("Item type or ID does not match");
-        }
-        StorageItem source = (StorageItem) item;
-        copyData(source);
-        owner = source.owner;
-        modifiedAt = source.modifiedAt;
+    public StorageItem update() {
+        modifiedAt = System.currentTimeMillis();
+        return this;
     }
 
-    protected abstract void copyData(StorageItem source);
+    protected final void validateRestore(IStorageItem source) {
+        if (source == null || source.getClass() != getClass()
+                || !id.equals(source.getId())) {
+            throw new IllegalArgumentException("Item type or ID does not match");
+        }
+    }
+
+    protected final void restoreMetadata(IStorageItem source) {
+        validateRestore(source);
+        owner = Objects.requireNonNull(source.getOwner());
+        modifiedAt = source.getModifiedAt();
+    }
+
+    public abstract StorageItem restoreFrom(IStorageItem source);
 }

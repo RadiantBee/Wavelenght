@@ -1,12 +1,13 @@
 package com.backend.wavelenght.storage;
 
 public interface IPersistentStorage {
-    void read(IStorageItem item);
-    void write(IStorageItem item);
-    void delete(IStorageItem item);
-    void update(IStorageItem item);
-    void snapshot(IStorageItem item);
-    void getSnapshot(IStorageItem item, int id);
-    void removeSnapshot(IStorageItem item, int id);
+    IPersistentStorage read(IStorageItem item);
+    IPersistentStorage write(IStorageItem item);
+    IPersistentStorage delete(IStorageItem item);
+    IPersistentStorage restore(IStorageItem item);
+    IPersistentStorage update(IStorageItem item);
+    IPersistentStorage snapshot(IStorageItem item);
+    IPersistentStorage getSnapshot(IStorageItem item, int id);
+    IPersistentStorage removeSnapshot(IStorageItem item, int id);
     int[] getSnapshotList(IStorageItem item);
 }
