@@ -14,8 +14,9 @@ Based on Figure 3.3, page 20 of Wavelength documentation v1.0.8. This revision a
 
 ## Verification
 
-Run `./gradlew build` (Windows: `gradlew.bat build`) with the repository's configured JDK and dependencies. Keep the existing SCRUM-20 smoke and JUnit tests locally until verification is complete, then move them to a separate testing task if required by the reviewer.
-
+The full Gradle build and the SCRUM-20 automated test passed successfully before the tests were removed from this pull request.
+The test files were removed following the code review feedback to keep the implementation within the requested scope.
+Run `./gradlew build` (Windows: `gradlew.bat build`) to verify the project.
 ## Scope
 
 This is the core diagram implementation, not a finished application. Authentication/authorization, quotas, React integration, CSV import, deletion retention, database migration and production-grade transactional/concurrent persistence remain integration tasks. The file store must use a private trusted directory. Owner metadata alone is not an authorization mechanism. The team should confirm the proposed restore and view-membership semantics against the original UML.
