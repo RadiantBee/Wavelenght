@@ -48,3 +48,20 @@ backend on port 8099.
 
 For a production build, `./gradlew build` runs `vite build` and copies the
 output into the jar's static resources automatically.
+
+## UML
+The uml generation is done via gradle
+
+```bash
+./gradlew generateUmls
+```
+
+The output is in `build/umls/`
+The source filees are in `umls/`
+
+### Layout
+Since Graphviz is tricky on windows we can use the Smetana layout, using
+```
+!pragma layout smetana
+```
+in the `.puml` files
