@@ -2,6 +2,7 @@ plugins {
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'java'
+	id 'eclipse'
 }
 
 group = 'com.backend.wavelenght'
@@ -102,4 +103,28 @@ tasks.named('test') {
 	useJUnitPlatform()
 	// The project currently has no active tests.
 	failOnNoDiscoveredTests = false
+}
+
+tasks.register('startDb', Exec) {
+	group = 'env'
+	description = 'Start the developement database.'
+	dependsOn tasks.named('resetDb')
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'up', '-d'
+}
+
+tasks.register('stopDb', Exec) {
+	group = 'env'
+	description = 'Stop the developement database.'
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'down'
+}
+
+tasks.register('resetDb', Exec) {
+	group = 'env'
+	description = 'Start the developement database.'
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'down', '-v', '--rmi', 'all'
+}
+
+tasks.named('bootRun') {
+    dependsOn tasks.named('startDb')
+    finalizedBy tasks.named('stopDb')
 }
