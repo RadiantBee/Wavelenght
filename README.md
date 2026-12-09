@@ -57,7 +57,7 @@ The uml generation is done via gradle
 ```
 
 The output is in `build/umls/`
-The source filees are in `umls/`
+The source files are in `umls/`
 
 ### Layout
 Since Graphviz is tricky on windows we can use the Smetana layout, using
